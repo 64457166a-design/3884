@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi mejor amiga 💖</title>
+    <style>
+        :root {
+            --color-principal: #ffafcc;
+            --color-acento: #fb6f92;
+            --fondo: #fff5f8;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--fondo);
+            display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden; color: #4a4a4a;
+        }
+
+        .container { text-align: center; padding: 50px 20px; max-width: 800px; }
+
+        .texto-principal {
+            background: white; padding: 25px; border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(251, 111, 146, 0.1);
+            margin-bottom: 30px; border: 1px solid #ffc8dd; font-size: 1.1rem;
+        }
+
+        h1 { font-size: 2.8rem; color: var(--color-acento); text-shadow: 2px 2px white; margin: 10px 0; }
+
+        /* Estilo del Juego */
+        #game-container {
+            position: relative; width: 100%; height: 400px;
+            background: white; border: 3px dashed var(--color-principal);
+            border-radius: 25px; overflow: hidden; margin: 20px 0;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+        }
+
+        #corazon-juego {
+            position: absolute; font-size: 45px; cursor: pointer;
+            transition: all 0.1s ease-out; user-select: none;
+            z-index: 10;
+        }
+
+        #score { font-weight: bold; font-size: 2.2rem; color: var(--color-acento); }
+
+        #timer-bar {
+            width: 100%; height: 12px; background: #ffe5ec;
+            border-radius: 10px; margin-bottom: 10px; display: none;
+            overflow: hidden; border: 1px solid var(--color-principal);
+        }
+
+        #timer-progress {
+            width: 100%; height: 100%; background: var(--color-acento);
+            transition: width 1s linear; /* Un segundo exacto */
+        }
+
+        /* Easter Egg / Secreto */
+        .easter-egg-area {
+            position: fixed; bottom: 0; right: 0;
+            width: 30px; height: 30px; background: transparent;
+            cursor: pointer; z-index: 999;
+        }
+
+        #secret-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #fb6f92 0%, #ffafcc 100%);
+            z-index: 1000; justify-content: center; align-items: center;
+            flex-direction: column; text-align: center; padding: 25px;
+        }
+
+        #mensaje-final {
+            display: none; max-width: 600px; background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px); padding: 40px; border-radius: 30px;
+            color: white; text-align: left; border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .btn-secreto {
+            padding: 15px 35px; border-radius: 50px; border: none; 
+            cursor: pointer; font-weight: bold; font-size: 1.2rem;
+            background: white; color: var(--color-acento);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <p class="texto-principal">
+            Sara, hay momentos en los que las palabras no alcanzan para agradecer tu amistad. 
+            Eres esa luz que hace todo más fácil y divertido. Gracias por ser tú.
+            <br><br>
+            <strong>Muchas gracias, por ser mi mejor amiga💖</strong>
+        </p>
+
+        <h1><strong>te quiero mucho mi niña💖💝🫶</strong></h1>
+
+        <div style="margin-top: 30px;">
+            <h3 id="instrucciones">Toca el corazón 10 veces para empezar el reto...</h3>
+            <div id="timer-bar"><div id="timer-progress"></div></div>
+            <div id="game-container">
+                <div id="corazon-juego">💖</div>
+            </div>
+            <p id="score">Puntos: 0</p>
+        </div>
+    </div>
+
+    <div class="easter-egg-area" onclick="activarSecreto()"></div>
+
+    <div id="secret-modal">
+        <div id="contenido-inicial">
+            <h2 style="color: white; font-size: 2rem; margin-bottom: 20px;">Has encontrado mi rincón secreto...</h2>
+            <button class="btn-secreto" onclick="revelarVerdad()">Tocar para revelarlo 🌸</button>
+        </div>
+        <div id="mensaje-final">
+            <div style="font-size: 1.3rem; line-height: 1.8; font-style: italic;">
+                Sara, no sé cómo decir esto sin que los nervios me ganen, pero ya no puedo guardármelo más. 
+                Nuestra amistad es lo más valioso que tengo, pero mi corazón ha empezado a sentir algo mucho más profundo por ti. <br><br>
+                Me encanta cómo eres, tu risa, y la forma en que haces que mis días sean mejores con solo un mensaje. 
+                <br><br>
+                <strong>Me gustas, Sara. Y la verdad, no sé si quisieras que intentáramos ser algo más que solo mejores amigos.</strong>🌹
+                <br><br>
+                Pase lo que pase, mi cariño por ti nunca va a cambiar.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const corazon = document.getElementById('corazon-juego');
+        const container = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+        const instrucciones = document.getElementById('instrucciones');
+        const timerBar = document.getElementById('timer-bar');
+        const timerProgress = document.getElementById('timer-progress');
+
+        let score = 0;
+        let timer = null;
+        const TIEMPO_LIMITE = 1000; // 1 segundo exacto
+
+        function moverCorazon() {
+            const size = parseInt(window.getComputedStyle(corazon).fontSize);
+            const x = Math.random() * (container.clientWidth - size - 20);
+            const y = Math.random() * (container.clientHeight - size - 20);
+            corazon.style.left = x + 'px';
+            corazon.style.top = y + 'px';
+        }
+
+        function iniciarTemporizador() {
+            clearTimeout(timer);
+            // Reiniciar visualmente la barra
+            timerProgress.style.transition = 'none';
+            timerProgress.style.width = '100%';
+            
+            setTimeout(() => {
+                timerProgress.style.transition = `width ${TIEMPO_LIMITE}ms linear`;
+                timerProgress.style.width = '0%';
+            }, 20);
+
+            // Acción al agotarse el tiempo
+            timer = setTimeout(() => {
+                if (score > 10 && score < 25) {
+                    score = 10; // Reinicio al nivel 10
+                    scoreDisplay.innerText = "Puntos: " + score;
+                    alert("¡Se acabó el tiempo! ⌛ Vuelves a tener 10 puntos. ¡Concéntrate!");
+                    resetDificultad();
+                }
+            }, TIEMPO_LIMITE);
+        }
+
+        function resetDificultad() {
+            corazon.style.fontSize = '45px';
+            timerBar.style.display = 'none';
+            clearTimeout(timer);
+            instrucciones.innerText = "Vuelve a intentarlo... ¡tú puedes!";
+        }
+
+        corazon.addEventListener('click', () => {
+            score++;
+            scoreDisplay.innerText = "Puntos: " + score;
+
+            if (score <= 10) {
+                moverCorazon();
+                if (score === 10) {
+                    alert("¡Nivel 1 completado! 🌟\n\nATENCIÓN: Ahora el corazón huirá. Tienes solo 1 segundo para tocarlo o tus puntos volverán a 10.");
+                    timerBar.style.display = 'block';
+                    instrucciones.innerText = "¡RÁPIDO! No dejes que el tiempo se acabe.";
+                }
+            } else if (score <= 25) {
+                // Reducir tamaño gradualmente
+                let currentSize = parseInt(window.getComputedStyle(corazon).fontSize);
+                corazon.style.fontSize = Math.max(18, currentSize - 2) + 'px';
+                
+                moverCorazon();
+                iniciarTemporizador();
+
+                if (score === 25) {
+                    clearTimeout(timer);
+                    timerBar.style.display = 'none';
+                    alert("¡ERES UNA CAMPEONA! ✨\n\nHas desbloqueado el secreto final. Busca bien en la esquina inferior derecha de la pantalla...");
+                    instrucciones.innerHTML = "<strong>🕵️‍♀️ Pista: Toca la esquina inferior derecha de la pantalla...</strong>";
+                }
+            }
+        });
+
+        // Mover el corazón si el mouse se acerca (Solo después de 10 puntos)
+        corazon.addEventListener('mouseover', () => {
+            if (score >= 10 && score < 25) {
+                moverCorazon();
+            }
+        });
+
+        moverCorazon();
+
+        function activarSecreto() {
+            if (score >= 25) {
+                document.getElementById('secret-modal').style.display = 'flex';
+            }
+        }
+
+        function revelarVerdad() {
+            document.getElementById('contenido-inicial').style.display = 'none';
+            document.getElementById('mensaje-final').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+
